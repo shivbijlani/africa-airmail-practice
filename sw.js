@@ -1,5 +1,5 @@
-const CACHE = "africa-airmail-v1";
-const ASSETS = ["./", "index.html", "style.css", "app.js", "data.js", "icon.svg", "manifest.webmanifest"];
+const CACHE = "africa-airmail-v2";
+const ASSETS = ["./", "index.html", "style.css", "app.js", "data.js", "hooks.js", "lookalikes.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

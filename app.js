@@ -199,6 +199,7 @@
     state.right = 0;
     state.wrong = 0;
     $("finish").hidden = true;
+    document.querySelector(".letter").classList.remove("done");
     show();
   }
 
@@ -207,14 +208,19 @@
   function show() {
     const c = card();
     state.revealed = false;
+    state.marked = false;
     clearPad();
     $("answer").hidden = true;
+    $("hook").hidden = true;
+    $("nextCard").hidden = true;
     $("gotit").hidden = true;
     $("missed").hidden = true;
     $("reveal").hidden = false;
     $("skip").hidden = false;
+    $("hint").hidden = false;
     $("reveal").disabled = !c;
     $("skip").disabled = !c;
+    $("hint").disabled = !c;
     if (!c) {
       $("ask").textContent = state.region === "Missed" ? "Nothing to review yet." : "No countries here.";
       $("target").textContent = state.region === "Missed" ? "Great work!" : "";
@@ -241,18 +247,52 @@
     $("missed").hidden = false;
   }
 
+  const HOOKS = window.HOOKS || {};
+  const LOOKS = window.LOOKALIKES || [];
+
+  function lookalikesFor(country) {
+    const others = [];
+    LOOKS.forEach((g) => {
+      if (g.items.length < 2 || !g.items.some((i) => i.country === country)) return;
+      g.items.forEach((i) => { if (i.country !== country && !others.includes(i.country)) others.push(i.country); });
+    });
+    return others;
+  }
+
+  function showHook() {
+    const c = card();
+    if (!c) return;
+    const h = HOOKS[c.country] || [c.country, ""];
+    $("hookCountry").textContent = c.country;
+    $("hookSyl").textContent = h[0];
+    $("hookText").textContent = h[1];
+    const others = lookalikesFor(c.country);
+    $("hookLook").textContent = others.length ? "Easy to mix up with " + others.join(" and ") + ". See Look-alikes." : "";
+    $("hook").hidden = false;
+    $("hint").hidden = true;
+  }
+
   function mark(correct) {
     const c = card();
-    if (!c || !state.revealed) return;
+    if (!c || !state.revealed || state.marked) return;
+    state.marked = true;
     if (correct) {
       state.right++;
       state.missed.delete(c.country);
+      save();
+      next();
     } else {
       state.wrong++;
       state.missed.add(c.country);
+      save();
+      updateScore();
+      // Stay on this card and teach the spelling before moving on.
+      showHook();
+      $("gotit").hidden = true;
+      $("missed").hidden = true;
+      $("nextCard").hidden = false;
+      $("nextCard").focus();
     }
-    save();
-    next();
   }
 
   function skip() {
@@ -276,6 +316,10 @@
       (state.missed.size ? state.missed.size + " to review." : "Nothing left to review!");
     $("reviewMissed").hidden = state.missed.size === 0;
     $("finish").hidden = false;
+    document.querySelector(".letter").classList.add("done");
+    $("hint").hidden = true;
+    $("nextCard").hidden = true;
+    $("hook").hidden = true;
     $("reveal").hidden = true;
     $("skip").hidden = true;
     $("gotit").hidden = true;
@@ -299,6 +343,55 @@
   $("gotit").addEventListener("click", () => mark(true));
   $("missed").addEventListener("click", () => mark(false));
   $("skip").addEventListener("click", skip);
+  $("hint").addEventListener("click", showHook);
+  $("nextCard").addEventListener("click", next);
+
+  function renderLookalikes() {
+    const byName = Object.fromEntries(DATA.map((d) => [d.country, d]));
+    const wrap = $("lookCards");
+    wrap.textContent = "";
+    LOOKS.forEach((g) => {
+      const cardEl = document.createElement("article");
+      cardEl.className = "look-card";
+      const h = document.createElement("h3");
+      h.textContent = g.title;
+      cardEl.appendChild(h);
+      const pair = document.createElement("div");
+      pair.className = "look-pair";
+      g.items.forEach((it) => {
+        const d = byName[it.country] || {};
+        const box = document.createElement("div");
+        box.className = "look-item";
+        box.innerHTML = "<div class=\"look-name\"></div><div class=\"look-meta\">Region: <b class=\"r\"></b><br>Capital: <b class=\"c\"></b></div><div class=\"look-hook\"></div>";
+        box.querySelector(".look-name").textContent = it.country;
+        box.querySelector(".r").textContent = d.region ? d.region + " Africa" : "";
+        box.querySelector(".c").textContent = d.capital || "";
+        box.querySelector(".look-hook").textContent = it.hook;
+        pair.appendChild(box);
+      });
+      cardEl.appendChild(pair);
+      if (g.note) {
+        const n = document.createElement("p");
+        n.className = "look-note";
+        n.textContent = g.note;
+        cardEl.appendChild(n);
+      }
+      wrap.appendChild(cardEl);
+    });
+  }
+
+  function setView(look) {
+    $("lookView").hidden = !look;
+    $("practiceView").hidden = look;
+    $("tabLook").classList.toggle("active", look);
+    $("tabPractice").classList.toggle("active", !look);
+    $("tabLook").setAttribute("aria-pressed", String(look));
+    $("tabPractice").setAttribute("aria-pressed", String(!look));
+    if (!look) resizeCanvas();
+  }
+  $("tabPractice").addEventListener("click", () => setView(false));
+  $("tabLook").addEventListener("click", () => setView(true));
+  $("hookLook").addEventListener("click", () => setView(true));
   $("again").addEventListener("click", newDeck);
   $("reviewMissed").addEventListener("click", () => {
     state.region = "Missed";
@@ -315,14 +408,19 @@
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
-    if (e.key === " " || e.key === "Enter") {
+    if (state.marked && !$("nextCard").hidden && (e.key === " " || e.key === "Enter" || e.key === "ArrowRight")) {
+      if (e.target.tagName === "BUTTON") return;
+      e.preventDefault();
+      next();
+    } else if (e.key === " " || e.key === "Enter") {
       if (e.target.tagName === "BUTTON") return;
       e.preventDefault();
       reveal();
-    } else if (state.revealed && (e.key === "y" || e.key === "ArrowRight")) mark(true);
+    } else if (e.key === "h" && !state.revealed) showHook(); else if (state.revealed && (e.key === "y" || e.key === "ArrowRight")) mark(true);
     else if (state.revealed && (e.key === "n" || e.key === "ArrowLeft")) mark(false);
   });
 
+  renderLookalikes();
   load();
   $("mode").value = state.mode;
   resizeCanvas();
@@ -333,5 +431,5 @@
   }
 
   // Small hook for automated checks.
-  window.__airmail = { pad, state, undo, clearPad, reveal, mark, newDeck };
+  window.__airmail = { pad, state, undo, clearPad, reveal, mark, newDeck, showHook, setView };
 })();

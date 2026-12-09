@@ -30,6 +30,17 @@
       </div>
     </header>
 
+    <nav class="tabs" aria-label="Views">
+      <button id="tabPractice" class="tab active" type="button" aria-pressed="true">Practice</button>
+      <button id="tabLook" class="tab" type="button" aria-pressed="false">Look-alikes</button>
+    </nav>
+
+    <section class="lookalikes" id="lookView" hidden aria-label="Easily mixed-up countries">
+      <p class="look-intro">These countries are easy to mix up. Read each card side by side and spot the difference.</p>
+      <div id="lookCards" class="look-cards"></div>
+    </section>
+
+    <div id="practiceView" class="practice-view">
     <section class="controls" aria-label="Practice settings">
       <label>Mode
         <select id="mode">
@@ -83,10 +94,19 @@
         <div class="answer-note" id="answerNote"></div>
       </div>
 
+      <div class="hook" id="hook" hidden>
+        <div class="hook-label">Memory hook for <b id="hookCountry"></b></div>
+        <div class="hook-syl" id="hookSyl"></div>
+        <div class="hook-text" id="hookText"></div>
+        <div class="hook-look" id="hookLook"></div>
+      </div>
+
       <div class="actions">
+        <button id="hint" class="btn hintbtn" type="button">Hint</button>
         <button id="reveal" class="btn primary" type="button">Reveal answer</button>
         <button id="gotit" class="btn good" type="button" hidden>I got it</button>
         <button id="missed" class="btn miss" type="button" hidden>I missed it</button>
+        <button id="nextCard" class="btn primary" type="button" hidden>Next card</button>
         <button id="skip" class="btn ghost" type="button">Skip</button>
       </div>
 
@@ -99,6 +119,7 @@
         </div>
       </div>
     </main>
+    </div>
 
     <footer class="foot">
       <span>Tip: write with the Surface Pen and turn on Pen only so your palm can rest on the screen.</span>
@@ -107,6 +128,8 @@
     </footer>
   </div>
   <script src="data.js"></script>
+  <script src="hooks.js"></script>
+  <script src="lookalikes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

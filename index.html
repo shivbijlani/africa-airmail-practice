@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d3f8f">
+  <meta name="description" content="Africa Airmail: handwriting practice for all 54 African countries and capitals.">
+  <title>Africa Airmail: Countries and Capitals</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="envelope">
+    <header class="top">
+      <div class="brand">
+        <div class="paravion"><span>PAR AVION</span><small>BY AIR MAIL</small></div>
+        <div>
+          <h1>Africa Airmail</h1>
+          <p class="sub">Write it by hand. Send it to memory.</p>
+        </div>
+      </div>
+      <div class="stamp" aria-hidden="true">
+        <div class="stamp-inner">
+          <svg viewBox="0 0 60 70" class="stamp-map"><path d="M22 4c6-2 14 0 18 3 4 2 8 1 11 4 2 3 0 7 2 10 3 4 5 8 3 12-3 5-8 7-9 12-1 6 1 13-3 18-3 4-9 5-12 3-3-3-2-8-4-11-3-4-5-8-4-13 0-4-4-6-7-8C10 32 4 30 4 25c0-5 3-9 6-13 3-4 6-7 12-8z"/></svg>
+          <span class="stamp-label">AFRICA</span>
+          <span class="stamp-value">54</span>
+        </div>
+        <div class="postmark">SEATTLE<br>DEC 11<br>FINAL</div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Practice settings">
+      <label>Mode
+        <select id="mode">
+          <option value="c2cap">Country &rarr; write the capital</option>
+          <option value="cap2c">Capital &rarr; write the country</option>
+        </select>
+      </label>
+      <label>Region
+        <select id="region">
+          <option value="All">All 54</option>
+          <option value="North">North</option>
+          <option value="West">West</option>
+          <option value="Central">Central</option>
+          <option value="East">East</option>
+          <option value="Southern">Southern</option>
+          <option value="Missed">Only ones I missed</option>
+        </select>
+      </label>
+      <button id="shuffle" class="btn ghost" type="button">Shuffle deck</button>
+      <div class="score" aria-live="polite">
+        <span><b id="done">0</b>/<b id="total">54</b> done</span>
+        <span class="ok"><b id="right">0</b> right</span>
+        <span class="bad"><b id="wrong">0</b> to review</span>
+      </div>
+    </section>
+    <div class="progress"><div id="bar"></div></div>
+
+    <main class="letter">
+      <div class="prompt">
+        <div class="ask" id="ask">Write the capital of</div>
+        <div class="target" id="target">Kenya</div>
+      </div>
+
+      <div class="pad-wrap">
+        <div class="tools" aria-label="Writing tools">
+          <button id="undo" class="btn tool" type="button" title="Undo (Ctrl+Z)">Undo</button>
+          <button id="clear" class="btn tool" type="button" title="Clear">Clear</button>
+          <label class="tool-toggle" title="Ignore finger and palm touches on the paper">
+            <input type="checkbox" id="penonly"> Pen only
+          </label>
+          <label class="tool-size">Ink
+            <input type="range" id="size" min="2" max="12" value="5">
+          </label>
+        </div>
+        <div class="paper"><canvas id="pad" aria-label="Handwriting area. Write your answer here."></canvas></div>
+      </div>
+
+      <div class="answer" id="answer" hidden>
+        <div class="answer-label">Answer</div>
+        <div class="answer-text" id="answerText"></div>
+        <div class="answer-note" id="answerNote"></div>
+      </div>
+
+      <div class="actions">
+        <button id="reveal" class="btn primary" type="button">Reveal answer</button>
+        <button id="gotit" class="btn good" type="button" hidden>I got it</button>
+        <button id="missed" class="btn miss" type="button" hidden>I missed it</button>
+        <button id="skip" class="btn ghost" type="button">Skip</button>
+      </div>
+
+      <div class="finish" id="finish" hidden>
+        <h2>Deck delivered!</h2>
+        <p id="finishText"></p>
+        <div class="actions">
+          <button id="again" class="btn primary" type="button">Practice again</button>
+          <button id="reviewMissed" class="btn miss" type="button">Practice the ones I missed</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>Tip: write with the Surface Pen and turn on Pen only so your palm can rest on the screen.</span>
+      <button id="reset" class="linkish" type="button">Reset my scores</button>
+      <span class="private">No accounts, no tracking. Scores stay on this device. Works offline.</span>
+    </footer>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

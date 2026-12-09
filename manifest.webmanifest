@@ -1,0 +1,11 @@
+{
+  "name": "Africa Airmail",
+  "short_name": "Airmail",
+  "description": "Handwriting practice for all 54 African countries and capitals.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfaf2",
+  "theme_color": "#1d3f8f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
